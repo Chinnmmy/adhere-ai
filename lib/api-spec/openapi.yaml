@@ -1,0 +1,921 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: AdhereAI Healthcare Platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health check
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: healthData
+    description: Health vitals and data
+  - name: symptoms
+    description: Symptom logs
+  - name: medications
+    description: Medication management
+  - name: messages
+    description: In-app messaging
+  - name: alerts
+    description: Health alerts
+  - name: gemini
+    description: Gemini AI features
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Get current user
+      parameters:
+        - in: header
+          name: x-user-id
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{userId}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user profile
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/doctor/patients:
+    get:
+      operationId: getDoctorPatients
+      tags: [users]
+      summary: Get all patients for a doctor
+      parameters:
+        - in: query
+          name: doctorId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PatientSummary"
+
+  /healthData:
+    post:
+      operationId: createHealthData
+      tags: [healthData]
+      summary: Log health vitals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHealthDataBody"
+      responses:
+        "201":
+          description: Health data created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthData"
+
+  /healthData/{userId}:
+    get:
+      operationId: getHealthData
+      tags: [healthData]
+      summary: Get health data for a user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 7
+      responses:
+        "200":
+          description: List of health data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/HealthData"
+
+  /healthData/{userId}/latest:
+    get:
+      operationId: getLatestHealthData
+      tags: [healthData]
+      summary: Get latest health reading for a user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Latest health reading
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthData"
+
+  /symptoms:
+    post:
+      operationId: createSymptomLog
+      tags: [symptoms]
+      summary: Log a symptom
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateSymptomBody"
+      responses:
+        "201":
+          description: Symptom logged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SymptomLog"
+
+  /symptoms/{userId}:
+    get:
+      operationId: getSymptomLogs
+      tags: [symptoms]
+      summary: Get symptom logs for a user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Symptom logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SymptomLog"
+
+  /medications:
+    post:
+      operationId: createMedication
+      tags: [medications]
+      summary: Add a medication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMedicationBody"
+      responses:
+        "201":
+          description: Medication added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+
+  /medications/{userId}:
+    get:
+      operationId: getMedications
+      tags: [medications]
+      summary: Get medications for a user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medication"
+
+  /medications/{medicationId}/taken:
+    post:
+      operationId: markMedicationTaken
+      tags: [medications]
+      summary: Mark medication as taken
+      parameters:
+        - in: path
+          name: medicationId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marked as taken
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+
+  /medications/{medicationId}:
+    delete:
+      operationId: deleteMedication
+      tags: [medications]
+      summary: Delete a medication
+      parameters:
+        - in: path
+          name: medicationId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+
+  /messages/{userId}:
+    get:
+      operationId: getMessages
+      tags: [messages]
+      summary: Get messages for a user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+
+  /messages:
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /alerts/{userId}:
+    get:
+      operationId: getAlerts
+      tags: [alerts]
+      summary: Get alerts for a user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+
+  /alerts:
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      summary: Create an alert
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAlertBody"
+      responses:
+        "201":
+          description: Alert created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+
+  /gemini/chat:
+    post:
+      operationId: geminiChat
+      tags: [gemini]
+      summary: Chat with AdhereAI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiChatBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiResponse"
+
+  /gemini/wellness-plan:
+    post:
+      operationId: geminiWellnessPlan
+      tags: [gemini]
+      summary: Generate AI wellness plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiContextBody"
+      responses:
+        "200":
+          description: Wellness plan
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiResponse"
+
+  /gemini/summary:
+    post:
+      operationId: geminiSummary
+      tags: [gemini]
+      summary: Generate AI health summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiContextBody"
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiResponse"
+
+  /gemini/polish-note:
+    post:
+      operationId: geminiPolishNote
+      tags: [gemini]
+      summary: Polish a doctor note with AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiPolishBody"
+      responses:
+        "200":
+          description: Polished note
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiResponse"
+
+  /gemini/health-score:
+    post:
+      operationId: geminiHealthScore
+      tags: [gemini]
+      summary: Get AI health score insight
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GeminiContextBody"
+      responses:
+        "200":
+          description: Health score insight
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GeminiResponse"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required: [error]
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [patient, doctor]
+        age:
+          type: integer
+        gender:
+          type: string
+        conditions:
+          type: string
+        specialization:
+          type: string
+      required: [email, password, name, role]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required: [token, user]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [patient, doctor]
+        age:
+          type: integer
+        gender:
+          type: string
+        conditions:
+          type: string
+        specialization:
+          type: string
+        points:
+          type: integer
+        streak:
+          type: integer
+        theme:
+          type: string
+        createdAt:
+          type: string
+      required: [id, email, name, role]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        conditions:
+          type: string
+        specialization:
+          type: string
+        theme:
+          type: string
+        shareVitals:
+          type: boolean
+        shareSymptoms:
+          type: boolean
+        shareMood:
+          type: boolean
+        shareMedications:
+          type: boolean
+
+    PatientSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        age:
+          type: integer
+        gender:
+          type: string
+        conditions:
+          type: string
+        status:
+          type: string
+          enum: [normal, at-risk, critical]
+        healthScore:
+          type: integer
+        lastSeen:
+          type: string
+        latestVitals:
+          $ref: "#/components/schemas/HealthData"
+      required: [id, name, email, status]
+
+    HealthData:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        heartRate:
+          type: integer
+        steps:
+          type: integer
+        sleepMinutes:
+          type: integer
+        spo2:
+          type: integer
+        bloodPressureSystolic:
+          type: integer
+        bloodPressureDiastolic:
+          type: integer
+        mood:
+          type: integer
+        fromDevice:
+          type: boolean
+        timestamp:
+          type: string
+      required: [id, userId, timestamp]
+
+    CreateHealthDataBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        heartRate:
+          type: integer
+        steps:
+          type: integer
+        sleepMinutes:
+          type: integer
+        spo2:
+          type: integer
+        bloodPressureSystolic:
+          type: integer
+        bloodPressureDiastolic:
+          type: integer
+        mood:
+          type: integer
+        fromDevice:
+          type: boolean
+      required: [userId]
+
+    SymptomLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        symptom:
+          type: string
+        severity:
+          type: integer
+        notes:
+          type: string
+        type:
+          type: string
+          enum: [symptom, mood, note]
+        timestamp:
+          type: string
+      required: [id, userId, symptom, timestamp]
+
+    CreateSymptomBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        symptom:
+          type: string
+        severity:
+          type: integer
+        notes:
+          type: string
+        type:
+          type: string
+          enum: [symptom, mood, note]
+      required: [userId, symptom, type]
+
+    Medication:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+        dose:
+          type: string
+        frequency:
+          type: string
+        scheduleTime:
+          type: string
+        takenToday:
+          type: boolean
+        takenCount:
+          type: integer
+        totalCount:
+          type: integer
+        timestamp:
+          type: string
+      required: [id, userId, name, dose, frequency]
+
+    CreateMedicationBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        dose:
+          type: string
+        frequency:
+          type: string
+        scheduleTime:
+          type: string
+      required: [userId, name, dose, frequency]
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        fromId:
+          type: string
+        toId:
+          type: string
+        text:
+          type: string
+        read:
+          type: boolean
+        fromName:
+          type: string
+        timestamp:
+          type: string
+      required: [id, fromId, toId, text, timestamp]
+
+    SendMessageBody:
+      type: object
+      properties:
+        fromId:
+          type: string
+        toId:
+          type: string
+        text:
+          type: string
+      required: [fromId, toId, text]
+
+    Alert:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        text:
+          type: string
+        read:
+          type: boolean
+        timestamp:
+          type: string
+      required: [id, userId, severity, text, timestamp]
+
+    CreateAlertBody:
+      type: object
+      properties:
+        userId:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        text:
+          type: string
+      required: [userId, severity, text]
+
+    GeminiChatBody:
+      type: object
+      properties:
+        message:
+          type: string
+        context:
+          type: object
+          properties:
+            age:
+              type: integer
+            gender:
+              type: string
+            conditions:
+              type: string
+            heartRate:
+              type: integer
+            steps:
+              type: integer
+            sleepMinutes:
+              type: integer
+            spo2:
+              type: integer
+            mood:
+              type: integer
+      required: [message]
+
+    GeminiContextBody:
+      type: object
+      properties:
+        age:
+          type: integer
+        gender:
+          type: string
+        conditions:
+          type: string
+        heartRate:
+          type: integer
+        steps:
+          type: integer
+        sleepMinutes:
+          type: integer
+        spo2:
+          type: integer
+        mood:
+          type: integer
+        recentSymptoms:
+          type: string
+        medications:
+          type: string
+
+    GeminiPolishBody:
+      type: object
+      properties:
+        note:
+          type: string
+        patientContext:
+          type: string
+      required: [note]
+
+    GeminiResponse:
+      type: object
+      properties:
+        response:
+          type: string
+        items:
+          type: array
+          items:
+            type: string
+      required: [response]

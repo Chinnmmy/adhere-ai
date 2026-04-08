@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProActiveCare – Personalized Preventive Healthcare</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+  :root {
+    --teal: #1D9E75; --teal-light: #E1F5EE; --teal-dark: #0F6E56;
+    --blue: #378ADD; --blue-light: #E6F1FB; --blue-dark: #185FA5;
+    --amber: #EF9F27; --amber-light: #FAEEDA; --amber-dark: #854F0B;
+    --red: #E24B4A; --red-light: #FCEBEB;
+    --purple: #7F77DD; --purple-light: #EEEDFE;
+    --coral: #D85A30; --coral-light: #FAECE7;
+    --text: #1a1a2e; --text2: #4a4a6a; --text3: #8888aa;
+    --bg: #f7f9fc; --card: #ffffff; --border: #e2e8f0;
+    --radius: 14px; --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 0 2rem; display: flex; align-items: center; gap: 2rem;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--teal); padding: 1rem 0; }
+  .nav-links { display: flex; gap: 0.2rem; flex: 1; }
+  .nav-links button {
+    background: none; border: none; padding: 0.5rem 0.9rem; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem; cursor: pointer;
+    color: var(--text2); transition: all 0.2s;
+  }
+  .nav-links button:hover { background: var(--teal-light); color: var(--teal-dark); }
+  .nav-links button.active { background: var(--teal-light); color: var(--teal-dark); font-weight: 600; }
+  .nav-right { display: flex; align-items: center; gap: 0.8rem; }
+  .badge { background: var(--red-light); color: var(--red); font-size: 0.75rem; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 2rem; max-width: 1100px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; }
+  .card-title { font-size: 1.05rem; font-weight: 600; }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+
+  /* ── METRIC CARDS ── */
+  .metric { background: var(--bg); border-radius: 10px; padding: 1rem; text-align: center; }
+  .metric-val { font-size: 1.8rem; font-weight: 600; }
+  .metric-label { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
+
+  /* ── BUTTONS ── */
+  .btn { padding: 0.55rem 1.2rem; border-radius: 8px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; transition: all 0.2s; }
+  .btn-primary { background: var(--teal); color: #fff; }
+  .btn-primary:hover { background: var(--teal-dark); }
+  .btn-outline { background: none; border: 1.5px solid var(--border); color: var(--text2); }
+  .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.83rem; color: var(--text2); margin-bottom: 0.35rem; font-weight: 500; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 0.6rem 0.9rem; border: 1.5px solid var(--border);
+    border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    background: var(--card); color: var(--text); transition: border 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--teal);
+  }
+
+  /* ── TAGS ── */
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 500; }
+  .tag-green { background: var(--teal-light); color: var(--teal-dark); }
+  .tag-amber { background: var(--amber-light); color: var(--amber-dark); }
+  .tag-red { background: var(--red-light); color: var(--red); }
+  .tag-blue { background: var(--blue-light); color: var(--blue-dark); }
+  .tag-purple { background: var(--purple-light); color: #534AB7; }
+
+  /* ── ALERT BOX ── */
+  .alert { padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.8rem; display: flex; gap: 0.8rem; align-items: flex-start; font-size: 0.88rem; }
+  .alert-red { background: var(--red-light); color: #7f1f1f; border-left: 3px solid var(--red); }
+  .alert-amber { background: var(--amber-light); color: var(--amber-dark); border-left: 3px solid var(--amber); }
+  .alert-green { background: var(--teal-light); color: var(--teal-dark); border-left: 3px solid var(--teal); }
+
+  /* ── SECTION HEADER ── */
+  .section-header { margin-bottom: 1.5rem; }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--text); }
+  .section-header p { color: var(--text2); font-size: 0.9rem; margin-top: 0.3rem; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar { background: var(--border); border-radius: 10px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; background: var(--teal); transition: width 0.5s; }
+
+  /* ── CHAT ── */
+  .chat-box { height: 280px; overflow-y: auto; background: var(--bg); border-radius: 10px; padding: 1rem; margin-bottom: 0.8rem; display: flex; flex-direction: column; gap: 0.7rem; }
+  .chat-msg { max-width: 80%; padding: 0.6rem 0.9rem; border-radius: 10px; font-size: 0.87rem; line-height: 1.5; }
+  .chat-msg.user { align-self: flex-end; background: var(--teal); color: #fff; border-bottom-right-radius: 3px; }
+  .chat-msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 3px; }
+  .chat-input-row { display: flex; gap: 0.5rem; }
+  .chat-input-row input { flex: 1; }
+
+  /* ── TABLE ── */
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th { text-align: left; padding: 0.6rem 0.8rem; background: var(--bg); color: var(--text2); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  td { padding: 0.7rem 0.8rem; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+
+  /* ── VITALS RING ── */
+  .vital-card { text-align: center; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); }
+  .vital-value { font-size: 2rem; font-weight: 600; }
+  .vital-unit { font-size: 0.8rem; color: var(--text3); }
+  .vital-name { font-size: 0.85rem; color: var(--text2); margin-top: 0.3rem; }
+
+  /* ── TIMELINE ── */
+  .timeline { list-style: none; }
+  .timeline li { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .timeline-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--teal); margin-top: 5px; flex-shrink: 0; }
+  .timeline-content { font-size: 0.87rem; }
+  .timeline-date { font-size: 0.78rem; color: var(--text3); }
+
+  /* ── INSURANCE CARD ── */
+  .ins-card { border: 1.5px solid var(--border); border-radius: var(--radius); padding: 1.2rem; position: relative; transition: all 0.2s; cursor: pointer; }
+  .ins-card:hover { border-color: var(--teal); box-shadow: 0 4px 20px rgba(29,158,117,0.12); }
+  .ins-card.recommended { border-color: var(--teal); }
+  .ins-rec-badge { position: absolute; top: -10px; left: 1rem; background: var(--teal); color: #fff; font-size: 0.72rem; padding: 2px 10px; border-radius: 20px; font-weight: 600; }
+  .ins-price { font-size: 1.8rem; font-weight: 700; color: var(--teal); }
+  .ins-price span { font-size: 0.85rem; font-weight: 400; color: var(--text3); }
+  .ins-features { margin-top: 0.8rem; list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+  .ins-features li { font-size: 0.83rem; display: flex; gap: 0.4rem; }
+  .ins-features li::before { content: "✓"; color: var(--teal); font-weight: 700; }
+
+  /* ── SCORE RING ── */
+  .score-container { display: flex; align-items: center; gap: 2rem; }
+  .score-ring { position: relative; width: 100px; height: 100px; flex-shrink: 0; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-num { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.5rem; font-weight: 700; color: var(--teal); }
+
+  /* ── PHASE SECTION ── */
+  .phase-step { display: flex; gap: 1.2rem; margin-bottom: 1.5rem; align-items: flex-start; }
+  .phase-num { width: 36px; height: 36px; border-radius: 50%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: flex-start; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; margin-top: 2px; }
+  .phase-content h4 { font-weight: 600; margin-bottom: 0.3rem; }
+  .phase-content p { font-size: 0.87rem; color: var(--text2); line-height: 1.6; }
+
+  /* loading spinner */
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--teal); border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    nav { flex-wrap: wrap; }
+    .nav-links { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">ProActiveCare</div>
+  <div class="nav-links">
+    <button class="active" onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('profile')">Profile</button>
+    <button onclick="showPage('health-plan')">Health Plan</button>
+    <button onclick="showPage('symptoms')">Symptoms</button>
+    <button onclick="showPage('insurance')">Insurance</button>
+    <button onclick="showPage('coach')">AI Coach</button>
+    <button onclick="showPage('dataset')">Dataset</button>
+    <button onclick="showPage('phase2')">Phase 2 Guide</button>
+  </div>
+  <div class="nav-right">
+    <span class="badge">2 Alerts</span>
+    <div style="width:34px;height:34px;border-radius:50%;background:var(--teal-light);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;">AK</div>
+  </div>
+</nav>
+
+<!-- ══════════════════ DASHBOARD ══════════════════ -->
+<div id="dashboard" class="page active">
+  <div class="section-header">
+    <h2>Health Dashboard</h2>
+    <p>Good morning, Arun! Here's your real-time health overview for today.</p>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-red">
+    <span>⚠</span>
+    <div><strong>High Blood Pressure Detected</strong> — Your systolic reading is 142 mmHg. Consider reducing sodium intake and consult your cardiologist.</div>
+  </div>
+  <div class="alert alert-amber">
+    <span>⚡</span>
+    <div><strong>Low Activity Today</strong> — Only 2,100 steps logged. Your daily goal is 8,000 steps.</div>
+  </div>
+
+  <!-- Vitals Grid -->
+  <div class="grid-4" style="margin-bottom:1.2rem;">
+    <div class="vital-card">
+      <div class="vital-value" style="color:var(--red)">142/88</div>
+      <div class="vital-unit">mmHg</div>
+      <div class="vital-name">Blood Pressure</div>
+      <span class="tag tag-red" style="margin-top:0.5rem">High</span>
+    </div>
+    <div class="vital-card">
+      <div class="vital-value" style="color:var(--teal)">72</div>
+      <div class="vital-unit">bpm</div>
+      <div class="vital-name">Heart Rate</div>
+      <span class="tag tag-green" style="margin-top:0.5rem">Normal</span>
+    </div>
+    <div class="vital-card">
+      <div class="vital-value" style="color:var(--teal)">98</div>
+      <div class="vital-unit">SpO₂ %</div>
+      <div class="vital-name">Oxygen Level</div>
+      <span class="tag tag-green" style="margin-top:0.5rem">Normal</span>
+    </div>
+    <div class="vital-card">
+      <div class="vital-value" style="color:var(--amber)">118</div>
+      <div class="vital-unit">mg/dL</div>
+      <div class="vital-name">Blood Glucose</div>
+      <span class="tag tag-amber" style="margin-top:0.5rem">Borderline</span>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1.2rem;">
+    <!-- Weekly Chart -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Weekly Heart Rate Trend</span>
+        <span class="tag tag-blue">Last 7 days</span>
+      </div>
+      <div style="position:relative;height:200px;">
+        <canvas id="hrChart" role="img" aria-label="Heart rate trend over 7 days">Average heart rate: Mon 74, Tue 70, Wed 78, Thu 72, Fri 68, Sat 75, Sun 72 bpm.</canvas>
+      </div>
+    </div>
+
+    <!-- Activity -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Daily Goals Progress</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.1rem;">
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;"><span>Steps</span><span>2,100 / 8,000</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:26%;background:var(--amber)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;"><span>Water Intake</span><span>1.4L / 2.5L</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:56%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;"><span>Calories Burned</span><span>420 / 600 kcal</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:70%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;"><span>Sleep</span><span>6.2 / 8 hrs</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:77%"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:5px;"><span>Medication Taken</span><span>2 / 3 doses</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:66%;background:var(--blue)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Health Score + Upcoming -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">AI Health Score</div>
+      <div class="score-container">
+        <div class="score-ring">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+            <circle cx="50" cy="50" r="42" fill="none" stroke="#1D9E75" stroke-width="10" stroke-dasharray="264" stroke-dashoffset="79" stroke-linecap="round"/>
+          </svg>
+          <div class="score-num">70</div>
+        </div>
+        <div>
+          <div style="font-size:1rem;font-weight:600;margin-bottom:0.5rem;">Fair Health Status</div>
+          <p style="font-size:0.84rem;color:var(--text2);line-height:1.6;">Your score is based on vitals, activity, sleep, and nutrition. Focus on blood pressure management to improve your score.</p>
+          <div style="margin-top:0.8rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <span class="tag tag-red">BP: High</span>
+            <span class="tag tag-amber">Glucose: Watch</span>
+            <span class="tag tag-green">SpO₂: Good</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">Upcoming Reminders</div>
+      <ul class="timeline">
+        <li><div class="timeline-dot"></div><div class="timeline-content"><strong>Amlodipine 5mg</strong><div class="timeline-date">Today, 8:00 PM</div></div></li>
+        <li><div class="timeline-dot" style="background:var(--blue)"></div><div class="timeline-content"><strong>Cardiologist Appointment</strong><div class="timeline-date">Tomorrow, 10:30 AM – Dr. Priya Sharma</div></div></li>
+        <li><div class="timeline-dot" style="background:var(--amber)"></div><div class="timeline-content"><strong>Blood Test – Fasting Glucose</strong><div class="timeline-date">Sat, Apr 12 – 7:00 AM</div></div></li>
+        <li><div class="timeline-dot" style="background:var(--teal)"></div><div class="timeline-content"><strong>30 min Walk Goal</strong><div class="timeline-date">Daily – 6:00 PM</div></div></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PROFILE ══════════════════ -->
+<div id="profile" class="page">
+  <div class="section-header">
+    <h2>Health Profile</h2>
+    <p>Your personal health record and submission form for healthcare providers.</p>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1.2rem;">Personal Information</div>
+      <div class="form-group"><label>Full Name</label><input type="text" value="Arun Kumar" /></div>
+      <div class="grid-2" style="gap:0.8rem;">
+        <div class="form-group"><label>Age</label><input type="number" value="42" /></div>
+        <div class="form-group"><label>Gender</label>
+          <select><option>Male</option><option>Female</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label>Blood Group</label>
+        <select><option>A+</option><option>B+</option><option selected>O+</option><option>AB+</option></select>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" value="arun.kumar@email.com" /></div>
+      <div class="form-group"><label>Phone</label><input type="tel" value="+91 98765 43210" /></div>
+      <div class="form-group"><label>City</label><input type="text" value="Bengaluru, Karnataka" /></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1.2rem;">Medical History</div>
+      <div class="form-group"><label>Chronic Conditions</label>
+        <select multiple style="height:90px;">
+          <option selected>Hypertension</option>
+          <option selected>Pre-Diabetes</option>
+          <option>Asthma</option>
+          <option>Heart Disease</option>
+          <option>Thyroid</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Current Medications</label>
+        <textarea style="height:70px;">Amlodipine 5mg (daily), Metformin 500mg (twice daily)</textarea>
+      </div>
+      <div class="form-group"><label>Known Allergies</label><input type="text" value="Penicillin" /></div>
+      <div class="form-group"><label>Family History</label>
+        <textarea style="height:60px;">Father: Diabetes Type 2, Mother: Hypertension</textarea>
+      </div>
+      <div class="form-group"><label>Emergency Contact</label><input type="text" value="Kavitha Kumar – +91 97654 32109" /></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1.2rem;">
+    <div class="card-title" style="margin-bottom:1rem;">Share with Healthcare Provider</div>
+    <div class="grid-2" style="gap:0.8rem;">
+      <div class="form-group"><label>Doctor / Hospital Name</label><input type="text" placeholder="Dr. Priya Sharma, Apollo Hospitals" /></div>
+      <div class="form-group"><label>Provider Email</label><input type="email" placeholder="doctor@hospital.com" /></div>
+    </div>
+    <div class="form-group">
+      <label>Select Data to Share</label>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:0.87rem;margin-top:0.3rem;">
+        <label><input type="checkbox" checked /> Vitals</label>
+        <label><input type="checkbox" checked /> Medications</label>
+        <label><input type="checkbox" checked /> Medical History</label>
+        <label><input type="checkbox" /> Symptom Logs</label>
+        <label><input type="checkbox" /> Activity Data</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:0.8rem;margin-top:0.5rem;">
+      <button class="btn btn-primary" onclick="showToast('Profile saved & submitted to provider!')">Submit to Provider</button>
+      <button class="btn btn-outline">Download PDF Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ HEALTH PLAN ══════════════════ -->
+<div id="health-plan" class="page">
+  <div class="section-header">
+    <h2>Personalized Health Plan</h2>
+    <p>AI-generated recommendations based on your profile and vitals.</p>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.2rem;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">🥗 Nutrition Plan</div>
+      <table>
+        <thead><tr><th>Meal</th><th>Recommendation</th><th>Calories</th></tr></thead>
+        <tbody>
+          <tr><td>Breakfast</td><td>Oats + banana + green tea</td><td>320 kcal</td></tr>
+          <tr><td>Mid-Morning</td><td>Handful of almonds (10-12)</td><td>80 kcal</td></tr>
+          <tr><td>Lunch</td><td>Brown rice + dal + salad</td><td>450 kcal</td></tr>
+          <tr><td>Evening</td><td>Fruit (apple or pear)</td><td>90 kcal</td></tr>
+          <tr><td>Dinner</td><td>Chapati (2) + sabzi + curd</td><td>380 kcal</td></tr>
+        </tbody>
+      </table>
+      <div class="alert alert-amber" style="margin-top:1rem;">
+        <span>⚡</span><span>Limit sodium to &lt;2g/day for hypertension management</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">🏃 Exercise Plan</div>
+      <table>
+        <thead><tr><th>Activity</th><th>Duration</th><th>Frequency</th></tr></thead>
+        <tbody>
+          <tr><td>Brisk Walking</td><td>30 min</td><td>Daily</td></tr>
+          <tr><td>Yoga / Stretching</td><td>20 min</td><td>5x/week</td></tr>
+          <tr><td>Breathing Exercises</td><td>10 min</td><td>Daily</td></tr>
+          <tr><td>Light Resistance</td><td>20 min</td><td>3x/week</td></tr>
+          <tr><td>Swimming</td><td>30 min</td><td>2x/week</td></tr>
+        </tbody>
+      </table>
+      <div class="alert alert-green" style="margin-top:1rem;">
+        <span>✓</span><span>Target: 150 min/week moderate aerobic activity</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem;">📋 Medication Schedule</div>
+    <table>
+      <thead><tr><th>Medicine</th><th>Dosage</th><th>Time</th><th>With Food?</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Amlodipine</td><td>5mg</td><td>8:00 PM</td><td>No</td><td><span class="tag tag-amber">Pending</span></td></tr>
+        <tr><td>Metformin</td><td>500mg</td><td>8:00 AM, 8:00 PM</td><td>Yes</td><td><span class="tag tag-green">Taken (AM)</span></td></tr>
+        <tr><td>Vitamin D3</td><td>1000 IU</td><td>10:00 AM</td><td>Yes</td><td><span class="tag tag-green">Taken</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ SYMPTOMS ══════════════════ -->
+<div id="symptoms" class="page">
+  <div class="section-header">
+    <h2>Symptom & Mood Log</h2>
+    <p>Track how you feel daily — the AI learns patterns over time.</p>
+  </div>
+  <div class="grid-2" style="margin-bottom:1.2rem;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">Log Today's Entry</div>
+      <div class="form-group"><label>Date & Time</label><input type="datetime-local" value="2026-04-08T09:00" /></div>
+      <div class="form-group">
+        <label>Mood</label>
+        <div style="display:flex;gap:0.8rem;margin-top:0.4rem;" id="moodBtns">
+          <button onclick="selectMood(this,'😊 Good')" style="font-size:1.4rem;background:none;border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer;">😊</button>
+          <button onclick="selectMood(this,'😐 Okay')" style="font-size:1.4rem;background:none;border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer;">😐</button>
+          <button onclick="selectMood(this,'😔 Low')" style="font-size:1.4rem;background:none;border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer;">😔</button>
+          <button onclick="selectMood(this,'😤 Anxious')" style="font-size:1.4rem;background:none;border:1.5px solid var(--border);border-radius:8px;padding:5px 10px;cursor:pointer;">😤</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Symptoms (check all that apply)</label>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.4rem;" id="symptomCkbs">
+          <label style="font-size:0.85rem;"><input type="checkbox"> Headache</label>
+          <label style="font-size:0.85rem;"><input type="checkbox" checked> Dizziness</label>
+          <label style="font-size:0.85rem;"><input type="checkbox"> Fatigue</label>
+          <label style="font-size:0.85rem;"><input type="checkbox"> Chest Pain</label>
+          <label style="font-size:0.85rem;"><input type="checkbox"> Shortness of Breath</label>
+          <label style="font-size:0.85rem;"><input type="checkbox"> Nausea</label>
+          <label style="font-size:0.85rem;"><input type="checkbox"> Swelling</label>
+          <label style="font-size:0.85rem;"><input type="checkbox"> No Symptoms</label>
+        </div>
+      </div>
+      <div class="form-group"><label>Pain Level (0 = none, 10 = severe)</label>
+        <input type="range" min="0" max="10" value="3" oninput="document.getElementById('painVal').textContent=this.value" />
+        <span id="painVal" style="font-size:0.85rem;color:var(--text2);">3</span>
+      </div>
+      <div class="form-group"><label>Notes (optional)</label><textarea placeholder="Describe what you experienced..." style="height:70px;"></textarea></div>
+      <button class="btn btn-primary" onclick="showToast('Symptom log saved! AI pattern analysis updated.')">Save Entry</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">Recent Logs</div>
+      <table>
+        <thead><tr><th>Date</th><th>Mood</th><th>Symptoms</th><th>Pain</th></tr></thead>
+        <tbody>
+          <tr><td>Apr 7</td><td>😊</td><td><span class="tag tag-amber">Dizziness</span></td><td>2/10</td></tr>
+          <tr><td>Apr 6</td><td>😐</td><td><span class="tag tag-red">Headache</span></td><td>4/10</td></tr>
+          <tr><td>Apr 5</td><td>😊</td><td><span class="tag tag-green">None</span></td><td>0/10</td></tr>
+          <tr><td>Apr 4</td><td>😔</td><td><span class="tag tag-amber">Fatigue</span></td><td>3/10</td></tr>
+          <tr><td>Apr 3</td><td>😤</td><td><span class="tag tag-red">Chest discomfort</span></td><td>5/10</td></tr>
+        </tbody>
+      </table>
+      <div class="alert alert-amber" style="margin-top:1rem;">
+        <span>🤖</span><span><strong>AI Insight:</strong> Dizziness correlates with high BP readings (3 occurrences this week). Recommend consulting your doctor.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ INSURANCE ══════════════════ -->
+<div id="insurance" class="page">
+  <div class="section-header">
+    <h2>Insurance Comparison</h2>
+    <p>AI-matched health insurance plans based on your medical profile and conditions.</p>
+  </div>
+  <div class="alert alert-green" style="margin-bottom:1.2rem;">
+    <span>🤖</span><span>AI has analyzed your profile (Hypertension, Pre-Diabetes, Age 42) and ranked the most suitable plans below.</span>
+  </div>
+  <div class="grid-3" style="margin-bottom:1.5rem;">
+    <!-- Plan 1 -->
+    <div class="ins-card recommended">
+      <div class="ins-rec-badge">AI Recommended</div>
+      <div style="font-weight:700;font-size:1.05rem;margin-bottom:0.3rem;">Star Comprehensive</div>
+      <div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.8rem;">Star Health Insurance</div>
+      <div class="ins-price">₹12,400 <span>/year</span></div>
+      <div style="font-size:0.8rem;color:var(--text3);">Sum Insured: ₹10 Lakhs</div>
+      <ul class="ins-features">
+        <li>Pre-existing diseases covered (2yr wait)</li>
+        <li>Cashless at 9,900+ hospitals</li>
+        <li>Diabetes & BP management program</li>
+        <li>Teleconsultation unlimited</li>
+        <li>Annual health checkup included</li>
+      </ul>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+        <button class="btn btn-primary btn-sm" onclick="showToast('Redirecting to Star Health portal...')">Apply Now</button>
+        <button class="btn btn-outline btn-sm">Compare</button>
+      </div>
+    </div>
+
+    <!-- Plan 2 -->
+    <div class="ins-card">
+      <div style="font-weight:700;font-size:1.05rem;margin-bottom:0.3rem;">Optima Restore</div>
+      <div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.8rem;">HDFC ERGO</div>
+      <div class="ins-price">₹10,800 <span>/year</span></div>
+      <div style="font-size:0.8rem;color:var(--text3);">Sum Insured: ₹8 Lakhs</div>
+      <ul class="ins-features">
+        <li>100% restore benefit on claim</li>
+        <li>Cashless at 13,000+ hospitals</li>
+        <li>No sub-limits on room rent</li>
+        <li>Wellness rewards program</li>
+        <li>3-yr wait for pre-existing diseases</li>
+      </ul>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+        <button class="btn btn-primary btn-sm" onclick="showToast('Redirecting to HDFC ERGO portal...')">Apply Now</button>
+        <button class="btn btn-outline btn-sm">Compare</button>
+      </div>
+    </div>
+
+    <!-- Plan 3 -->
+    <div class="ins-card">
+      <div style="font-weight:700;font-size:1.05rem;margin-bottom:0.3rem;">iCare</div>
+      <div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.8rem;">ICICI Lombard</div>
+      <div class="ins-price">₹9,200 <span>/year</span></div>
+      <div style="font-size:0.8rem;color:var(--text3);">Sum Insured: ₹7 Lakhs</div>
+      <ul class="ins-features">
+        <li>Covers critical illness riders</li>
+        <li>Cashless at 6,500+ hospitals</li>
+        <li>Mental health coverage included</li>
+        <li>OPD cover available</li>
+        <li>4-yr wait for pre-existing conditions</li>
+      </ul>
+      <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+        <button class="btn btn-primary btn-sm" onclick="showToast('Redirecting to ICICI Lombard portal...')">Apply Now</button>
+        <button class="btn btn-outline btn-sm">Compare</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem;">Detailed Comparison</div>
+    <table>
+      <thead><tr><th>Feature</th><th>Star Comprehensive</th><th>Optima Restore</th><th>iCare</th></tr></thead>
+      <tbody>
+        <tr><td>Annual Premium</td><td style="color:var(--teal);font-weight:600;">₹12,400</td><td>₹10,800</td><td>₹9,200</td></tr>
+        <tr><td>Sum Insured</td><td style="color:var(--teal);font-weight:600;">₹10 Lakhs</td><td>₹8 Lakhs</td><td>₹7 Lakhs</td></tr>
+        <tr><td>Pre-existing Wait</td><td>2 years</td><td>3 years</td><td>4 years</td></tr>
+        <tr><td>Network Hospitals</td><td>9,900+</td><td style="color:var(--teal);font-weight:600;">13,000+</td><td>6,500+</td></tr>
+        <tr><td>Diabetes Cover</td><td><span class="tag tag-green">Yes</span></td><td><span class="tag tag-amber">Partial</span></td><td><span class="tag tag-red">No</span></td></tr>
+        <tr><td>BP Management</td><td><span class="tag tag-green">Yes</span></td><td><span class="tag tag-red">No</span></td><td><span class="tag tag-red">No</span></td></tr>
+        <tr><td>Teleconsult</td><td><span class="tag tag-green">Unlimited</span></td><td><span class="tag tag-green">Unlimited</span></td><td><span class="tag tag-amber">10/yr</span></td></tr>
+        <tr><td>AI Score Match</td><td style="color:var(--teal);font-weight:600;">96%</td><td>81%</td><td>72%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════ AI COACH ══════════════════ -->
+<div id="coach" class="page">
+  <div class="section-header">
+    <h2>AI Health Coach</h2>
+    <p>Ask anything about your health, medications, lifestyle, or get motivation.</p>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem;">Chat with ProActiveCare AI</div>
+    <div class="chat-box" id="chatBox">
+      <div class="chat-msg bot">👋 Hello Arun! I'm your ProActiveCare AI coach. I can help you understand your health data, answer medical questions, suggest lifestyle changes, and keep you motivated. How can I help today?</div>
+      <div class="chat-msg bot">💡 I noticed your blood pressure was 142/88 today. Would you like some tips to manage it?</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Ask me anything about your health..." onkeydown="if(event.key==='Enter')sendChat()" />
+      <button class="btn btn-primary" onclick="sendChat()">Send</button>
+    </div>
+    <div style="margin-top:0.8rem;">
+      <div style="font-size:0.78rem;color:var(--text3);margin-bottom:0.4rem;">Quick prompts:</div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;">
+        <button class="btn btn-outline btn-sm" onclick="quickChat('What foods should I avoid for high BP?')">BP diet tips</button>
+        <button class="btn btn-outline btn-sm" onclick="quickChat('Is my glucose level dangerous?')">Glucose check</button>
+        <button class="btn btn-outline btn-sm" onclick="quickChat('What exercises are safe for me?')">Safe exercises</button>
+        <button class="btn btn-outline btn-sm" onclick="quickChat('What does my health score of 70 mean?')">Health score</button>
+        <button class="btn btn-outline btn-sm" onclick="quickChat('Remind me about my medication schedule')">Medications</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ DATASET ══════════════════ -->
+<div id="dataset" class="page">
+  <div class="section-header">
+    <h2>Sample Dataset — Kaggle Integration</h2>
+    <p>Sample health data from the <strong>Heart Disease UCI</strong> dataset (Kaggle). Used for AI training and prediction models.</p>
+  </div>
+  <div class="card" style="margin-bottom:1.2rem;">
+    <div class="card-header">
+      <span class="card-title">Patient Health Records (Sample)</span>
+      <div style="display:flex;gap:0.5rem;">
+        <button class="btn btn-outline btn-sm" onclick="showToast('Downloading CSV...')">Export CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="showToast('Connecting to Kaggle API...')">Fetch from Kaggle</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr><th>ID</th><th>Age</th><th>Sex</th><th>BP (Sys)</th><th>Cholesterol</th><th>Glucose</th><th>Heart Rate</th><th>Diabetes</th><th>Risk</th></tr></thead>
+        <tbody id="datasetTable">
+          <tr><td>001</td><td>42</td><td>M</td><td>142</td><td>218</td><td>118</td><td>72</td><td><span class="tag tag-amber">Pre</span></td><td><span class="tag tag-amber">Medium</span></td></tr>
+          <tr><td>002</td><td>55</td><td>F</td><td>160</td><td>250</td><td>145</td><td>85</td><td><span class="tag tag-red">Type 2</span></td><td><span class="tag tag-red">High</span></td></tr>
+          <tr><td>003</td><td>38</td><td>M</td><td>118</td><td>192</td><td>95</td><td>68</td><td><span class="tag tag-green">None</span></td><td><span class="tag tag-green">Low</span></td></tr>
+          <tr><td>004</td><td>61</td><td>M</td><td>178</td><td>280</td><td>162</td><td>92</td><td><span class="tag tag-red">Type 2</span></td><td><span class="tag tag-red">High</span></td></tr>
+          <tr><td>005</td><td>47</td><td>F</td><td>130</td><td>205</td><td>103</td><td>74</td><td><span class="tag tag-green">None</span></td><td><span class="tag tag-amber">Medium</span></td></tr>
+          <tr><td>006</td><td>33</td><td>F</td><td>112</td><td>185</td><td>88</td><td>65</td><td><span class="tag tag-green">None</span></td><td><span class="tag tag-green">Low</span></td></tr>
+          <tr><td>007</td><td>58</td><td>M</td><td>155</td><td>265</td><td>138</td><td>88</td><td><span class="tag tag-red">Type 2</span></td><td><span class="tag tag-red">High</span></td></tr>
+          <tr><td>008</td><td>44</td><td>F</td><td>125</td><td>198</td><td>99</td><td>71</td><td><span class="tag tag-green">None</span></td><td><span class="tag tag-green">Low</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">Risk Distribution (Sample: 200 patients)</div>
+      <div style="position:relative;height:220px;">
+        <canvas id="riskChart" role="img" aria-label="Risk distribution pie chart">Low risk: 45%, Medium risk: 33%, High risk: 22%.</canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">Kaggle API Setup</div>
+      <div class="form-group"><label>Kaggle Username</label><input type="text" placeholder="your_kaggle_username" /></div>
+      <div class="form-group"><label>API Key</label><input type="password" placeholder="Enter API key from kaggle.com/account" /></div>
+      <div class="form-group"><label>Dataset</label>
+        <select>
+          <option>Heart Disease UCI (ronitf/heart-disease-uci)</option>
+          <option>Diabetes Dataset (mathchi/diabetes-data-set)</option>
+          <option>Stroke Prediction (fedesoriano/stroke-prediction-dataset)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('Fetching dataset from Kaggle API...')">Connect & Import</button>
+      <div class="alert alert-green" style="margin-top:0.8rem;font-size:0.82rem;">
+        <span>📡</span><span>Use <code>kaggle datasets download -d ronitf/heart-disease-uci</code> in terminal to fetch the full dataset.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ PHASE 2 GUIDE ══════════════════ -->
+<div id="phase2" class="page">
+  <div class="section-header">
+    <h2>Phase 2 — Development Guide</h2>
+    <p>How to explain and execute Phase 2 of <strong>BuildWithAI Hackathon</strong> for ProActiveCare.</p>
+  </div>
+
+  <div class="alert alert-blue" style="margin-bottom:1.5rem;background:var(--blue-light);color:var(--blue-dark);border-left:3px solid var(--blue);">
+    <span>📋</span><span><strong>Judging Criteria:</strong> Innovation 25% | AI Integration 25% | Functionality 20% | Scalability 20% | Presentation 10%</span>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:1.2rem;">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">System Architecture</div>
+      <div class="phase-step">
+        <div class="phase-num">1</div>
+        <div class="phase-content">
+          <h4>Frontend (React.js / HTML+JS)</h4>
+          <p>Dashboard, profile forms, symptom log, insurance comparison UI, AI chat — all connected to backend via REST APIs.</p>
+        </div>
+      </div>
+      <div class="phase-step">
+        <div class="phase-num">2</div>
+        <div class="phase-content">
+          <h4>Backend (Python + FastAPI)</h4>
+          <p>REST API endpoints: /vitals, /predict-risk, /health-plan, /insurance-match, /chat. Handles data processing and AI model serving.</p>
+        </div>
+      </div>
+      <div class="phase-step">
+        <div class="phase-num">3</div>
+        <div class="phase-content">
+          <h4>AI/ML Layer</h4>
+          <p>Scikit-learn for risk prediction (Heart Disease UCI dataset). OpenAI/Gemini API for health chat. Rule-based engine for alerts.</p>
+        </div>
+      </div>
+      <div class="phase-step">
+        <div class="phase-num">4</div>
+        <div class="phase-content">
+          <h4>Database (SQLite / Firebase)</h4>
+          <p>Store user profiles, vitals history, symptom logs. Firebase for real-time sync with wearables/sensors.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem;">AI Integration Explanation</div>
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        <div style="padding:0.9rem;background:var(--teal-light);border-radius:10px;">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--teal-dark);margin-bottom:0.3rem;">🤖 Risk Prediction Model</div>
+          <p style="font-size:0.83rem;color:var(--teal-dark);line-height:1.6;">Trained on Kaggle Heart Disease UCI dataset using Random Forest. Input: age, BP, cholesterol, glucose, heart rate. Output: Low/Medium/High risk score.</p>
+        </div>
+        <div style="padding:0.9rem;background:var(--blue-light);border-radius:10px;">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--blue-dark);margin-bottom:0.3rem;">💬 NLP Health Coach</div>
+          <p style="font-size:0.83rem;color:var(--blue-dark);line-height:1.6;">Gemini / OpenAI GPT-4 API with a system prompt that includes the user's health profile. Provides personalized, context-aware health advice.</p>
+        </div>
+        <div style="padding:0.9rem;background:var(--purple-light);border-radius:10px;">
+          <div style="font-weight:600;font-size:0.9rem;color:#3C3489;margin-bottom:0.3rem;">📊 Anomaly Detection</div>
+          <p style="font-size:0.83rem;color:#3C3489;line-height:1.6;">Rule-based + statistical model that detects abnormal vitals (BP > 140, glucose > 126, SpO₂ < 95) and triggers real-time alerts.</p>
+        </div>
+        <div style="padding:0.9rem;background:var(--amber-light);border-radius:10px;">
+          <div style="font-weight:600;font-size:0.9rem;color:var(--amber-dark);margin-bottom:0.3rem;">🏥 Insurance Matching</div>
+          <p style="font-size:0.83rem;color:var(--amber-dark);line-height:1.6;">Content-based filtering algorithm that scores insurance plans against user's medical conditions, age, budget, and location.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1.2rem;">
+    <div class="card-title" style="margin-bottom:1rem;">API Endpoints (FastAPI)</div>
+    <table>
+      <thead><tr><th>Endpoint</th><th>Method</th><th>Description</th><th>Input</th></tr></thead>
+      <tbody>
+        <tr><td><code>/api/user/profile</code></td><td><span class="tag tag-blue">POST</span></td><td>Save/update user health profile</td><td>JSON: name, age, conditions, meds</td></tr>
+        <tr><td><code>/api/vitals/log</code></td><td><span class="tag tag-blue">POST</span></td><td>Log real-time vitals</td><td>bp, hr, spo2, glucose, timestamp</td></tr>
+        <tr><td><code>/api/ai/predict-risk</code></td><td><span class="tag tag-blue">POST</span></td><td>AI risk prediction</td><td>User vitals + profile data</td></tr>
+        <tr><td><code>/api/ai/health-plan</code></td><td><span class="tag tag-green">GET</span></td><td>Generate personalized plan</td><td>user_id</td></tr>
+        <tr><td><code>/api/insurance/match</code></td><td><span class="tag tag-blue">POST</span></td><td>Get matched insurance plans</td><td>age, conditions, budget</td></tr>
+        <tr><td><code>/api/chat</code></td><td><span class="tag tag-blue">POST</span></td><td>AI health coach chat</td><td>message, user_id, history[]</td></tr>
+        <tr><td><code>/api/alerts</code></td><td><span class="tag tag-green">GET</span></td><td>Fetch active health alerts</td><td>user_id</td></tr>
+        <tr><td><code>/api/share/provider</code></td><td><span class="tag tag-blue">POST</span></td><td>Share data to doctor</td><td>user_id, provider_email, data[]</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="margin-bottom:1rem;">How to Run This Prototype Locally</div>
+    <div style="background:var(--bg);border-radius:10px;padding:1rem;font-family:monospace;font-size:0.82rem;line-height:1.9;color:var(--text);">
+      <div style="color:var(--text3);"># 1. Clone and open this file in browser</div>
+      <div>open proactivecare.html</div>
+      <div style="color:var(--text3);margin-top:0.5rem;"># 2. Install backend (Python)</div>
+      <div>pip install fastapi uvicorn scikit-learn pandas openai</div>
+      <div style="color:var(--text3);margin-top:0.5rem;"># 3. Run backend server</div>
+      <div>uvicorn main:app --reload --port 8000</div>
+      <div style="color:var(--text3);margin-top:0.5rem;"># 4. Fetch Kaggle dataset</div>
+      <div>kaggle datasets download -d ronitf/heart-disease-uci</div>
+      <div style="color:var(--text3);margin-top:0.5rem;"># 5. Train the model</div>
+      <div>python train_model.py</div>
+      <div style="color:var(--text3);margin-top:0.5rem;"># 6. Push to GitHub</div>
+      <div>git init && git add . && git commit -m "ProActiveCare MVP"</div>
+    </div>
+    <div style="margin-top:1rem;display:flex;gap:0.8rem;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showToast('GitHub repo link copied!')">Copy GitHub Setup</button>
+      <button class="btn btn-outline" onclick="showToast('Architecture diagram downloading...')">Export Architecture PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--teal);color:#fff;padding:0.7rem 1.5rem;border-radius:10px;font-size:0.88rem;font-weight:500;transition:transform 0.3s;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,0.2);"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+// Page nav
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(100px)'; }, 2800);
+}
+
+// Mood select
+function selectMood(btn, mood) {
+  document.querySelectorAll('#moodBtns button').forEach(b => b.style.borderColor = 'var(--border)');
+  btn.style.borderColor = 'var(--teal)';
+  btn.style.background = 'var(--teal-light)';
+}
+
+// Chat
+const chatReplies = {
+  'bp': 'For high blood pressure, avoid: excess salt (>2g/day sodium), processed foods, alcohol, and caffeine. Increase potassium-rich foods like bananas, leafy greens, and sweet potatoes. DASH diet is highly recommended for your profile.',
+  'glucose': 'Your fasting glucose of 118 mg/dL is in the pre-diabetic range (100-125 mg/dL). It is not immediately dangerous but requires attention. Regular exercise, reduced refined carbs, and your Metformin medication are key interventions right now.',
+  'exercise': 'Safe exercises for you: brisk walking (30 min/day), yoga, swimming, and light resistance training. Avoid very high-intensity workouts until your BP is controlled. Always check your heart rate — keep it below 140 bpm during exercise.',
+  'health score': 'Your health score of 70/100 (Fair) is calculated from: Blood Pressure (-15pts), Glucose borderline (-8pts), Good SpO₂ (+10pts), Sleep 6.2hrs (-5pts), Activity low (-2pts). Focus on BP management first — that will give you the biggest score boost.',
+  'medication': 'Your current schedule: Metformin 500mg with breakfast (taken ✓), Vitamin D3 at 10am (taken ✓), Amlodipine 5mg at 8pm (pending ⚠). Set a reminder for tonight! Never skip Amlodipine — it controls your blood pressure.',
+  'default': 'That is a great question! Based on your health profile with hypertension and pre-diabetes, I recommend discussing this with Dr. Priya Sharma at your appointment tomorrow. Would you like me to prepare a summary of your recent readings to share with her?'
+};
+
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  const box = document.getElementById('chatBox');
+  box.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+  inp.value = '';
+  box.scrollTop = box.scrollHeight;
+  setTimeout(() => {
+    const key = Object.keys(chatReplies).find(k => msg.toLowerCase().includes(k)) || 'default';
+    box.innerHTML += `<div class="chat-msg bot">🤖 ${chatReplies[key]}</div>`;
+    box.scrollTop = box.scrollHeight;
+  }, 700);
+}
+
+function quickChat(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendChat();
+  showPage.call({target: document.querySelector('.nav-links button:nth-child(6)')}, 'coach');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('coach').classList.add('active');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-links button')[5].classList.add('active');
+}
+
+// Charts
+window.addEventListener('load', () => {
+  // HR Chart
+  new Chart(document.getElementById('hrChart'), {
+    type: 'line',
+    data: {
+      labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets: [{
+        label: 'Heart Rate (bpm)',
+        data: [74, 70, 78, 72, 68, 75, 72],
+        borderColor: '#1D9E75', backgroundColor: 'rgba(29,158,117,0.1)',
+        fill: true, tension: 0.4, pointBackgroundColor: '#1D9E75', pointRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { min: 60, max: 90, ticks: { font: { size: 11 } } }, x: { ticks: { font: { size: 11 } } } }
+    }
+  });
+
+  // Risk Chart
+  new Chart(document.getElementById('riskChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+      datasets: [{
+        data: [45, 33, 22],
+        backgroundColor: ['#1D9E75', '#EF9F27', '#E24B4A'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } } },
+      cutout: '60%'
+    }
+  });
+});
+</script>
+</body>
+</html>
