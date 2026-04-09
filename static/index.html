@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>adhereAI Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div>
+        <p class="eyebrow">Connected care</p>
+        <h1>adhereAI</h1>
+        <p class="sidebar-copy">A faster patient and doctor portal shaped to match the live app format, without the dataset section.</p>
+      </div>
+
+      <nav class="nav" id="sidebarNav">
+        <button class="nav-link active" data-page="login">Login</button>
+        <button class="nav-link patient-only hidden" data-page="dashboard">Dashboard</button>
+        <button class="nav-link patient-only hidden" data-page="profile">Profile</button>
+        <button class="nav-link patient-only hidden" data-page="plan">Health Plan</button>
+        <button class="nav-link patient-only hidden" data-page="symptoms">Symptoms</button>
+        <button class="nav-link patient-only hidden" data-page="insurance">Insurance</button>
+        <button class="nav-link patient-only hidden" data-page="coach">AI Coach</button>
+        <button class="nav-link doctor-only hidden" data-page="doctor">Doctor Workspace</button>
+        <button class="nav-link doctor-only hidden" data-page="coach">Doctor AI</button>
+      </nav>
+
+      <div class="sidebar-card hidden" id="sessionCard">
+        <span class="pill pill-good" id="sessionRole">Signed out</span>
+        <h3 id="sessionName">Guest</h3>
+        <p id="sessionEmail">Login to open your workspace.</p>
+        <button class="secondary-btn" id="logoutButton" type="button">Logout</button>
+      </div>
+
+      <div class="sidebar-card">
+        <span class="pill pill-warn">Demo accounts</span>
+        <p>Patient: patient@proactivecare.local / patient123</p>
+        <p>Doctor: doctor@proactivecare.local / doctor123</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Role-based access</p>
+          <h2 id="heroTitle">Patient and doctor login portal</h2>
+          <p id="heroSubtitle">Choose a role and sign in to open the correct workspace.</p>
+        </div>
+        <div class="hero-badge">
+          <span id="heroBadgeLabel">Portal mode</span>
+          <strong id="heroScore">Login</strong>
+        </div>
+      </header>
+
+      <section class="page active" id="login">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Sign in</h3>
+              <span class="pill">Required</span>
+            </div>
+            <form id="loginForm" class="stack">
+              <label>
+                <span>Role</span>
+                <select name="role">
+                  <option value="patient">Patient</option>
+                  <option value="doctor">Doctor</option>
+                </select>
+              </label>
+              <label>
+                <span>Email</span>
+                <input type="email" name="email" required>
+              </label>
+              <label>
+                <span>Password</span>
+                <input type="password" name="password" required>
+              </label>
+              <button class="primary" type="submit">Login</button>
+              <div class="demo-row">
+                <button class="ghost-btn" type="button" data-demo="patient">Use patient demo</button>
+                <button class="ghost-btn" type="button" data-demo="doctor">Use doctor demo</button>
+              </div>
+              <span id="loginMessage" class="helper"></span>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Portal structure</h3>
+            </div>
+            <div class="stack">
+              <div class="plan-step">
+                <strong>Patient side</strong>
+                <p>Dashboard, profile, health plan, symptoms, insurance, and AI coach in one guided experience.</p>
+              </div>
+              <div class="plan-step">
+                <strong>Doctor side</strong>
+                <p>Patient data, appointments, updates, and a quick AI assistant for clinical summaries.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="dashboard">
+        <div id="alerts" class="stack"></div>
+        <div id="vitalsGrid" class="metric-grid"></div>
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Weekly heart-rate trend</h3>
+              <span class="pill">Patient view</span>
+            </div>
+            <div id="trendBars" class="trend-bars"></div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <h3>Daily care goals</h3>
+            </div>
+            <div id="goalList" class="stack"></div>
+          </article>
+        </div>
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Score insight</h3>
+            </div>
+            <div class="score-panel">
+              <div class="score-ring">
+                <span id="scoreValue">--</span>
+              </div>
+              <div>
+                <h4 id="scoreLabel">Loading...</h4>
+                <p id="scoreInsight"></p>
+              </div>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <h3>Upcoming reminders</h3>
+            </div>
+            <div id="reminderList" class="stack"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="profile">
+        <article class="card">
+          <div class="card-head">
+            <h3>Patient profile</h3>
+            <span class="pill pill-good" id="profileStatus">Syncing</span>
+          </div>
+          <form id="profileForm" class="form-grid">
+            <label>
+              <span>Full name</span>
+              <input name="name" required>
+            </label>
+            <label>
+              <span>Age</span>
+              <input type="number" name="age" min="1" required>
+            </label>
+            <label>
+              <span>Gender</span>
+              <input name="gender" required>
+            </label>
+            <label>
+              <span>Blood group</span>
+              <input name="blood_group" required>
+            </label>
+            <label>
+              <span>Email</span>
+              <input type="email" name="email" required>
+            </label>
+            <label>
+              <span>Phone</span>
+              <input name="phone" required>
+            </label>
+            <label class="full">
+              <span>City</span>
+              <input name="city" required>
+            </label>
+            <label class="full">
+              <span>Conditions</span>
+              <textarea name="conditions" rows="2"></textarea>
+            </label>
+            <label class="full">
+              <span>Medications</span>
+              <textarea name="medications" rows="2"></textarea>
+            </label>
+            <label class="full">
+              <span>Goals</span>
+              <textarea name="goals" rows="2"></textarea>
+            </label>
+            <div class="full actions">
+              <button class="primary" type="submit">Save patient profile</button>
+              <span id="profileMessage" class="helper"></span>
+            </div>
+          </form>
+        </article>
+      </section>
+
+      <section class="page" id="plan">
+        <article class="card">
+          <div class="card-head">
+            <h3 id="planHeadline">Health plan</h3>
+          </div>
+          <p id="planSummary" class="section-copy"></p>
+          <div id="planSteps" class="stack"></div>
+        </article>
+      </section>
+
+      <section class="page" id="symptoms">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Symptom log</h3>
+            </div>
+            <form id="symptomForm" class="stack">
+              <label>
+                <span>Symptoms</span>
+                <textarea name="symptoms" rows="5" placeholder="Example: headache, dizziness, fatigue"></textarea>
+              </label>
+              <label>
+                <span>Duration in days</span>
+                <input type="number" name="duration_days" value="1" min="1">
+              </label>
+              <label>
+                <span>Severity</span>
+                <select name="severity">
+                  <option>mild</option>
+                  <option selected>moderate</option>
+                  <option>severe</option>
+                </select>
+              </label>
+              <button class="primary" type="submit">Send symptom update</button>
+            </form>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <h3>Clinical recommendation</h3>
+            </div>
+            <div id="symptomResult" class="result-panel">
+              <p>Submit symptoms to receive patient-facing guidance and follow-up urgency.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="insurance">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Insurance comparison</h3>
+              <span class="pill">Input driven</span>
+            </div>
+            <form id="insuranceForm" class="form-grid">
+              <label>
+                <span>Age</span>
+                <input type="number" name="age" min="1" value="42" required>
+              </label>
+              <label>
+                <span>City</span>
+                <input type="text" name="city" value="Bengaluru" required>
+              </label>
+              <label>
+                <span>Budget per year</span>
+                <input type="number" name="budget" min="1000" value="13000" required>
+              </label>
+              <label>
+                <span>Family members</span>
+                <input type="number" name="family_members" min="1" value="1" required>
+              </label>
+              <label class="full">
+                <span>Conditions</span>
+                <input type="text" name="conditions" value="Hypertension, Pre-Diabetes">
+              </label>
+              <div class="full actions">
+                <button class="primary" type="submit">Compare insurance</button>
+                <span id="insuranceMessage" class="helper"></span>
+              </div>
+            </form>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <h3>Comparison results</h3>
+              <span class="pill">Patient support</span>
+            </div>
+            <div id="insuranceCards" class="card-grid three"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="doctor">
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Doctor summary</h3>
+              <span class="pill">Clinical overview</span>
+            </div>
+            <div id="doctorStats" class="metric-grid doctor-stats"></div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <h3>Today's appointments</h3>
+            </div>
+            <div id="appointmentList" class="stack"></div>
+          </article>
+        </div>
+
+        <div class="grid two">
+          <article class="card">
+            <div class="card-head">
+              <h3>Patient data</h3>
+            </div>
+            <div id="doctorPatients" class="stack"></div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <h3>Recent patient updates</h3>
+            </div>
+            <div id="doctorUpdates" class="stack"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="coach">
+        <article class="card">
+          <div class="card-head">
+            <h3 id="coachTitle">AI assistant</h3>
+          </div>
+          <div id="chatBox" class="chat-box"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" name="message" placeholder="Ask for a summary, care advice, or follow-up guidance">
+            <button class="primary" type="submit">Send</button>
+          </form>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
